@@ -1,10 +1,12 @@
 # CivicSpend AI
 
-**AI-Powered Public Procurement Analytics & Intelligence Platform — Version 1.0 (Foundation Release)**
+**AI-Powered Public Procurement Analytics & Intelligence Platform — Version 2.0 (Real-World Data Acquisition & Integration)**
 
 ## 1. Project Introduction
 
-CivicSpend AI is a modular, production-oriented platform designed to analyze authentic public procurement datasets and deliver structured expenditure intelligence. Version 1.0 establishes the clean architectural, backend, database, frontend, containerization, and testing foundation required to support future analytics, business intelligence, machine learning, and document intelligence capabilities.
+CivicSpend AI is a modular, production-oriented platform designed to analyze authentic public procurement datasets and deliver structured expenditure intelligence.
+- **V1.0** established the FastAPI backend, PostgreSQL/Alembic foundation, Streamlit UI shell, Docker configuration, and Pytest suite.
+- **V2.0** adds the authentic public procurement data acquisition, profiling, validation, and PostgreSQL staging pipeline using the **World Bank Procurement Notices (`DS00979`)** dataset, along with `/api/v1/datasets` and `/api/v1/ingestion/*` endpoints and the **Data Management** UI page.
 
 ## 2. Problem Statement
 
@@ -153,29 +155,55 @@ When the FastAPI backend is running, interactive API documentation is available 
 - **ReDoc**: `http://localhost:8000/redoc`
 - **OpenAPI JSON**: `http://localhost:8000/openapi.json`
 
-Available V1.0 endpoints:
+Available V1.0 & V2.0 endpoints:
 - `GET /health` — Application liveness, name, and version.
 - `GET /api/v1/health` — API health and live PostgreSQL connectivity status.
 - `GET /api/v1/system/info` — Non-sensitive runtime and capability metadata.
+- `GET /api/v1/datasets` — Registered authentic procurement datasets.
+- `GET /api/v1/datasets/status` — Local availability, validation summary, and PostgreSQL record counts.
+- `GET /api/v1/ingestion/history` — Recent ingestion runs.
+- `POST /api/v1/ingestion/run` — Trigger controlled background acquisition & ingestion.
 
-## 12. Testing Instructions
+## 12. Data Acquisition & Integration Workflow (V2.0)
 
-Run the automated Pytest suite from `backend/`:
+**Primary Authentic Dataset**: World Bank Procurement Notices (`DS00979`, Resource `RS00909`) — [Finances One Portal](https://financesone.worldbank.org/procurement-notice/DS00979) (CC BY 4.0).
 
-```bash
-pytest
+```powershell
+# 1. Download authentic procurement notices (default: 2,000 most recent records)
+python scripts/download_data.py --limit 2000 --batch-size 500
+
+# 2. Inspect dataset structure, missingness, and duplicates
+python scripts/inspect_data.py
+
+# 3. Validate records and separate valid vs. rejected rows
+python scripts/validate_data.py
+
+# 4. Ingest validated records into PostgreSQL (dataset_metadata, ingestion_runs, procurement_staging)
+python scripts/ingest_data.py
 ```
 
-## 13. Version Roadmap
+See [docs/dataset_sources.md](docs/dataset_sources.md), [docs/data_dictionary.md](docs/data_dictionary.md), [docs/data_quality_report.md](docs/data_quality_report.md), [docs/ingestion_architecture.md](docs/ingestion_architecture.md), and [docs/ingestion_workflow.md](docs/ingestion_workflow.md) for full details.
 
-- **V1.0 (Current)**: Foundation & Architecture Setup (FastAPI, PostgreSQL/Alembic, Streamlit shell, Docker, Pytest, Documentation).
-- **V2.0**: Authentic Procurement Data Ingestion, Normalized Schema, & SQL Analytics / EDA.
-- **V3.0**: Interactive Analytics Dashboards, Power BI Integration, & ML Anomaly Detection.
-- **V4.0**: RAG Pipeline, Vector Store, & Conversational Procurement Intelligence.
+## 13. Testing Instructions
 
-## 14. Current Limitations
+Run the automated Pytest suite from `backend/` (and root `tests/` for pipeline tests):
 
-- No procurement datasets or analytical tables are loaded in V1.0.
-- No ML, RAG, or LLM integrations are implemented yet.
-- The Streamlit UI serves as a structural shell and live system status monitor.
-- If PostgreSQL is not running locally, the backend operates in `degraded` database status mode when `ALLOW_START_WITHOUT_DB=true`.
+```powershell
+cd backend
+pytest
+cd ..
+pytest tests
+```
+
+## 14. Version Roadmap
+
+- **V1.0**: Foundation & Architecture Setup (FastAPI, PostgreSQL/Alembic, Streamlit shell, Docker, Pytest, Documentation).
+- **V2.0 (Current)**: Real-World Data Acquisition & Integration (World Bank DS00979 pipeline, validation, PostgreSQL staging, Data Management UI).
+- **V3.0 (Planned)**: Exploratory Data Analysis (EDA) & Statistical Insights.
+- **V4.0+ (Planned)**: Interactive Analytics Dashboards, ML Anomaly Detection, & RAG Document Intelligence.
+
+## 15. Current Limitations
+
+- `DS00979` tracks procurement notices and does not contain monetary contract award values.
+- Advanced EDA, ML anomaly detection, Power BI dashboards, and RAG/LLM features are deferred to V3.0+.
+- PostgreSQL ingestion (`ingest_data.py` and `POST /api/v1/ingestion/run`) requires a running PostgreSQL instance; when PostgreSQL is offline, the API honestly reports `database_connected: false`.

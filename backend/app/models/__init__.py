@@ -1,9 +1,6 @@
-"""ORM models package.
-
-Version 1.0 establishes the database foundation without procurement tables.
-Domain models (departments, vendors, contracts, etc.) will be added in V2+.
-"""
+"""ORM models package."""
 
 from app.database.base import Base
+from app.models.procurement import DatasetMetadata, IngestionRun, ProcurementStaging
 
-__all__ = ["Base"]
+__all__ = ["Base", "DatasetMetadata", "IngestionRun", "ProcurementStaging"]

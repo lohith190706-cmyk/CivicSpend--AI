@@ -48,6 +48,10 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/rejected/*
+!data/rejected/.gitkeep
+data/metadata/*
+!data/metadata/.gitkeep
 
 # Logs
 *.log
