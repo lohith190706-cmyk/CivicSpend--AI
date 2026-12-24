@@ -21,6 +21,7 @@ with st.sidebar:
 pages = [
     st.Page("pages/home.py", title="Home", icon="🏠", default=True),
     st.Page("pages/project_overview.py", title="Project Overview", icon="📋"),
+    st.Page("pages/analytics_dashboard.py", title="Analytics Dashboard", icon="📊"),
     st.Page("pages/data_management.py", title="Data Management", icon="🗄️"),
     st.Page("pages/system_status.py", title="System Status", icon="🩺"),
     st.Page("pages/about.py", title="About CivicSpend AI", icon="ℹ️"),
@@ -30,6 +31,6 @@ navigation = st.navigation(pages)
 
 with st.sidebar:
     st.divider()
-    st.caption("Version 2.0.0 — Data Integration")
+    st.caption("Version 3.0.0 — EDA & Statistics")
 
 navigation.run()

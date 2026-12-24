@@ -239,9 +239,10 @@ def ingest_validated_dataset(
                     pg_insert(ProcurementStaging)
                     .values(rows_to_insert)
                     .on_conflict_do_nothing(constraint="uq_staging_dataset_source_record")
+                    .returning(ProcurementStaging.source_record_id)
                 )
-                result = session.execute(stmt)
-                inserted_batch = int(result.rowcount or 0)
+                inserted_ids = session.execute(stmt).scalars().all()
+                inserted_batch = len(inserted_ids)
                 inserted_total += inserted_batch
                 skipped_total += len(rows_to_insert) - inserted_batch
             else:

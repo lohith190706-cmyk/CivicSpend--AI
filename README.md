@@ -1,12 +1,13 @@
 # CivicSpend AI
 
-**AI-Powered Public Procurement Analytics & Intelligence Platform — Version 2.0 (Real-World Data Acquisition & Integration)**
+**AI-Powered Public Procurement Analytics & Intelligence Platform — Version 3.0 (Exploratory Data Analysis & Statistical Intelligence)**
 
 ## 1. Project Introduction
 
 CivicSpend AI is a modular, production-oriented platform designed to analyze authentic public procurement datasets and deliver structured expenditure intelligence.
 - **V1.0** established the FastAPI backend, PostgreSQL/Alembic foundation, Streamlit UI shell, Docker configuration, and Pytest suite.
-- **V2.0** adds the authentic public procurement data acquisition, profiling, validation, and PostgreSQL staging pipeline using the **World Bank Procurement Notices (`DS00979`)** dataset, along with `/api/v1/datasets` and `/api/v1/ingestion/*` endpoints and the **Data Management** UI page.
+- **V2.0** added the authentic public procurement data acquisition, profiling, validation, and PostgreSQL staging pipeline using **World Bank Procurement Notices (`DS00979`)**.
+- **V3.0** delivers reproducible data cleaning, Exploratory Data Analysis (EDA), descriptive & inferential statistical intelligence, 12 publication-grade visualizations, `/api/v1/analytics/*` endpoints, and the interactive **Analytics Dashboard** in Streamlit.
 
 ## 2. Problem Statement
 
@@ -198,12 +199,23 @@ pytest tests
 ## 14. Version Roadmap
 
 - **V1.0**: Foundation & Architecture Setup (FastAPI, PostgreSQL/Alembic, Streamlit shell, Docker, Pytest, Documentation).
-- **V2.0 (Current)**: Real-World Data Acquisition & Integration (World Bank DS00979 pipeline, validation, PostgreSQL staging, Data Management UI).
-- **V3.0 (Planned)**: Exploratory Data Analysis (EDA) & Statistical Insights.
-- **V4.0+ (Planned)**: Interactive Analytics Dashboards, ML Anomaly Detection, & RAG Document Intelligence.
+- **V2.0**: Real-World Data Acquisition & Integration (World Bank DS00979 pipeline, validation, PostgreSQL staging, Data Management UI).
+- **V3.0 (Current)**: Exploratory Data Analysis & Statistical Intelligence (reproducible cleaning, descriptive & inferential stats, 12 visualizations, `/api/v1/analytics/*` endpoints, Analytics Dashboard, EDA notebook).
+- **V4.0+ (Planned)**: Machine Learning Anomaly Detection, Power BI Integration, & RAG Document Intelligence.
 
-## 15. Current Limitations
+## 15. V3.0 EDA & Statistical Intelligence Commands
 
-- `DS00979` tracks procurement notices and does not contain monetary contract award values.
-- Advanced EDA, ML anomaly detection, Power BI dashboards, and RAG/LLM features are deferred to V3.0+.
-- PostgreSQL ingestion (`ingest_data.py` and `POST /api/v1/ingestion/run`) requires a running PostgreSQL instance; when PostgreSQL is offline, the API honestly reports `database_connected: false`.
+```powershell
+# Run reproducible V3.0 cleaning, statistics, and 12-chart EDA pipeline
+python scripts/clean_data.py
+python scripts/generate_statistics.py
+python scripts/generate_eda.py
+```
+
+See [docs/v3_eda_report.md](docs/v3_eda_report.md), [docs/v3_statistical_analysis.md](docs/v3_statistical_analysis.md), [docs/v3_visualization_guide.md](docs/v3_visualization_guide.md), and [docs/v3_key_findings.md](docs/v3_key_findings.md).
+
+## 16. Current Limitations
+
+- `DS00979` tracks procurement notices and does not contain monetary contract award values (notice counts must not be interpreted as government expenditure).
+- ML anomaly detection, predictive forecasting, Power BI dashboards, and RAG/LLM features are deferred to V4.0+.
+- When PostgreSQL is running (verified on PostgreSQL 17.12, database `civicspend`, user `civicspend_app`), V3.0 analytics endpoints query `procurement_staging` directly (`data_source: "postgresql"`). When PostgreSQL is offline, endpoints fall back to `data/processed/cleaned_procurement_data.csv` and report `database_connected: false`.

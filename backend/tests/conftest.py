@@ -20,6 +20,7 @@ def client_db_connected() -> Generator[TestClient, None, None]:
     with (
         patch("app.main.check_database_health", return_value=mock_status),
         patch("app.services.system_service.check_database_health", return_value=mock_status),
+        patch("app.analytics.service.check_database_health", return_value=mock_status),
     ):
         app = create_app()
         with TestClient(app) as client:
@@ -37,6 +38,7 @@ def client_db_disconnected() -> Generator[TestClient, None, None]:
     with (
         patch("app.main.check_database_health", return_value=mock_status),
         patch("app.services.system_service.check_database_health", return_value=mock_status),
+        patch("app.analytics.service.check_database_health", return_value=mock_status),
     ):
         app = create_app()
         with TestClient(app) as client:
