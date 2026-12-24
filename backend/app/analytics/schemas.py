@@ -90,3 +90,150 @@ class DeadlineAnalyticsResponse(BaseModel):
     q1_days: float | None = None
     q3_days: float | None = None
     iqr_days: float | None = None
+
+
+class SqlFilterEcho(BaseModel):
+    """Echoes applied query filters for transparency."""
+
+    country: str | None = None
+    region: str | None = None
+    sector: str | None = None
+    procurement_method: str | None = None
+    notice_type: str | None = None
+    publication_year: int | None = None
+
+
+class SqlOverviewResponse(BaseModel):
+    """Response for GET /api/v1/analytics/sql/overview."""
+
+    data_source: str = "postgresql_views"
+    filters: SqlFilterEcho
+    total_notices: int
+    unique_projects: int
+    unique_countries: int
+    unique_regions: int
+    unique_primary_sectors: int
+    notice_types_count: int
+    procurement_methods_count: int
+    min_publication_date: str | None = None
+    max_publication_date: str | None = None
+    avg_valid_deadline_days: float | None = None
+    negative_deadline_count: int = 0
+
+
+class SqlRankedItem(BaseModel):
+    """Generic ranked aggregate row from SQL views."""
+
+    name: str
+    notice_count: int
+    unique_projects: int | None = None
+    pct_of_total: float | None = None
+    rank: int | None = None
+
+
+class SqlCountryListResponse(BaseModel):
+    """Response for GET /api/v1/analytics/sql/countries."""
+
+    data_source: str = "postgresql_views"
+    filters: SqlFilterEcho
+    total_items: int
+    items: list[SqlRankedItem]
+
+
+class SqlSectorListResponse(BaseModel):
+    """Response for GET /api/v1/analytics/sql/sectors."""
+
+    data_source: str = "postgresql_views"
+    filters: SqlFilterEcho
+    total_items: int
+    items: list[SqlRankedItem]
+
+
+class SqlRegionItem(BaseModel):
+    """Regional aggregate row."""
+
+    region: str
+    notice_count: int
+    unique_projects: int
+    distinct_countries: int
+    pct_of_total: float
+    rank: int
+
+
+class SqlRegionListResponse(BaseModel):
+    """Response for GET /api/v1/analytics/sql/regions."""
+
+    data_source: str = "postgresql_views"
+    filters: SqlFilterEcho
+    items: list[SqlRegionItem]
+
+
+class SqlMethodItem(BaseModel):
+    """Procurement method breakdown row."""
+
+    procurement_method: str
+    notice_count: int
+    pct_of_total: float
+    contract_award_count: int
+    ifb_count: int
+    reoi_count: int
+
+
+class SqlNoticeTypeItem(BaseModel):
+    """Notice-type breakdown row with deadline stats."""
+
+    notice_type: str
+    notice_count: int
+    pct_of_total: float
+    avg_valid_deadline_days: float | None = None
+    median_valid_deadline_days: float | None = None
+    max_valid_deadline_days: int | None = None
+
+
+class SqlMethodsResponse(BaseModel):
+    """Response for GET /api/v1/analytics/sql/methods."""
+
+    data_source: str = "postgresql_views"
+    filters: SqlFilterEcho
+    methods: list[SqlMethodItem]
+    notice_types: list[SqlNoticeTypeItem]
+
+
+class SqlTrendItem(BaseModel):
+    """Monthly trend row."""
+
+    publication_month: str
+    publication_calendar_year: int | None = None
+    notice_count: int
+    unique_projects: int
+    running_total_notices: int
+
+
+class SqlTrendsResponse(BaseModel):
+    """Response for GET /api/v1/analytics/sql/trends."""
+
+    data_source: str = "postgresql_views"
+    filters: SqlFilterEcho
+    items: list[SqlTrendItem]
+
+
+class SqlProjectItem(BaseModel):
+    """Project ranking row."""
+
+    project_id: str
+    project_name: str | None = None
+    country_name: str | None = None
+    region: str | None = None
+    primary_sector: str | None = None
+    notice_count: int
+    distinct_notice_types: int
+    project_rank: int
+
+
+class SqlProjectsResponse(BaseModel):
+    """Response for GET /api/v1/analytics/sql/projects."""
+
+    data_source: str = "postgresql_views"
+    filters: SqlFilterEcho
+    total_items: int
+    items: list[SqlProjectItem]
